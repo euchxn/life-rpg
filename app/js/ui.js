@@ -1370,7 +1370,7 @@
           desktop && desktop.checkUpdate && (update ? updateButton('update-about')
             : h('button', { class: 'btn ghost fit', 'data-k': 'update-check', onclick: () => checkUpdate(true) }, L('새 버전 확인')))),
         desktop && desktop.checkUpdate && update && h('p', { class: 'muted' }, T('새 버전 {0}이 나왔어요. 기록은 그대로 두고 프로그램만 바뀌어요.', update.version)),
-        desktop && desktop.checkUpdate && switchRow('auto-update', L('새 버전 알아서 확인하기'), L('켤 때와 하루에 몇 번 GitHub에 새 버전이 있는지만 물어봐요. 기록은 어디로도 보내지 않아요.'), Prefs.get().autoUpdate,
+        desktop && desktop.checkUpdate && switchRow('auto-update', L('자동 업데이트'), L('새 버전이 나오면 알려 줘요. 설치는 업데이트 버튼을 눌렀을 때만 해요. 기록은 어디로도 보내지 않아요.'), Prefs.get().autoUpdate,
           () => { Prefs.set('autoUpdate', !Prefs.get().autoUpdate); Sfx.play('tap'); render(); }),
         settingRow(L('의견 보내기'), L('불편한 점이나 바라는 점을 알려 주세요. 브라우저에서 GitHub 페이지가 열려요.'),
           desktop
