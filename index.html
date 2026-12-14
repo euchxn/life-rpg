@@ -5,121 +5,182 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Life RPG — level up by doing one small real thing</title>
   <meta name="description" content="Life RPG turns small real-life tasks into quests. Finish one, get an attack ticket, fight the monster. Free for Windows. No account, no penalties.">
-  <meta name="theme-color" content="#11111b">
+  <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="icon.png">
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="#top"><img src="icon.png" alt="" width="28" height="28">Life RPG</a>
-    <nav>
-      <a href="#day" data-ko="하루 흐름">How a day goes</a>
-      <a href="#wont" data-ko="하지 않는 것">What it won't do</a>
-      <a href="#download" data-ko="내려받기">Download</a>
-      <button id="lang" type="button" aria-label="Language / 언어">한국어</button>
+    <a class="brand" href=""><img src="icon.png" alt="" width="26" height="26">Life RPG</a>
+    <nav class="mid">
+      <a href="#features" data-ko="기능">Features</a>
+      <a href="#faq" data-ko="자주 묻는 질문">FAQ</a>
+      <a href="app/" data-ko="브라우저에서 해 보기">Try in browser</a>
+      <a href="https://github.com/euchxn/life-rpg/releases" data-ko="바뀐 내용">Changelog</a>
     </nav>
+    <div class="right">
+      <button class="icon-btn" id="lang" type="button" aria-label="Language / 언어"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg><span id="lang-label">한국어</span></button>
+      <a class="icon-btn" href="https://github.com/euchxn/life-rpg" aria-label="GitHub"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+      <a class="pill-btn" href="download/#start" data-ko="윈도우용 내려받기">Download for Windows</a>
+    </div>
   </header>
 
-  <main id="top">
+  <main>
     <section class="hero">
-      <div class="hero-copy">
-        <h1 data-ko="현실의 작은 일 하나로 레벨 업.">Level up by doing one small real thing.</h1>
-        <p class="lead" data-ko="Life RPG는 물 한 잔 마시기 같은 일을 퀘스트로 바꿔 줘요. 하나 끝내면 공격권을 받고, 그걸로 몬스터를 때려요. 못 한 날에 깎이는 점수도, 가입도 없어요.">Life RPG turns things like drinking a glass of water into quests. Finish one, get an attack ticket, and hit the monster with it. Nothing is taken away on days you miss, and there is no account to make.</p>
-        <div class="actions">
-          <a class="button primary" href="https://github.com/euchxn/life-rpg/releases/latest" data-ko="윈도우용 내려받기">Download for Windows</a>
-          <a class="button" href="app/" data-ko="브라우저에서 먼저 해 보기">Try it in your browser first</a>
-        </div>
-        <p class="fine" data-ko="무료 · 윈도우 10, 11 · 약 5MB">Free. Windows 10 and 11. About 5 MB.</p>
-      </div>
+      <a class="announce" href="https://github.com/euchxn/life-rpg"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><b data-ko="코드 공개">The code is public</b><span data-ko="GitHub에서 읽어 보기">Read it on GitHub</span><i aria-hidden="true">›</i></a>
+      <h1 data-ko="현실의 작은 일 하나로 레벨 업">Level up by doing one small real thing</h1>
+      <p class="lead" data-ko="퀘스트를 끝내면 공격권을 받고, 그걸로 몬스터를 때려요. 못 한 날에 깎이는 점수도, 가입도 없어요.">Finish a quest, get an attack ticket, hit the monster. Nothing is taken away on days you miss, and there is no account to make.</p>
+      <a class="cta" href="download/#start"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M1 1h6.4v6.4H1zM8.6 1H15v6.4H8.6zM1 8.6h6.4V15H1zM8.6 8.6H15V15H8.6z"/></svg><span data-ko="윈도우용 내려받기">Download for Windows</span></a>
+      <p class="fine" data-ko="윈도우 10/11 (64비트) · 무료 · 약 5MB">Windows 10/11 (64-bit) · Free · About 5 MB</p>
 
-      <div class="demo" id="demo" aria-live="polite">
-        <p class="demo-hint" data-ko="여기서 바로 해 보세요. 진짜로 하지 않아도 돼요, 이번만.">Try it right here. You don't have to actually do it, just this once.</p>
-        <div class="field">
-          <div class="foe">
-            <span class="foe-name" id="foe-name" data-ko="귀찮음 슬라임">Can't-Be-Bothered Slime</span>
-            <span class="hpbar"><i id="hp"></i></span>
-            <span class="hp-num" id="hp-num">HP 80 / 80</span>
+      <div class="window" id="demo">
+        <div class="win-bar">
+          <span class="win-name"><img src="icon.png" alt="" width="18" height="18">Life RPG</span>
+          <span class="chips"><span class="chip">LV.01</span><span class="chip"><span data-ko="공격권">Tickets</span> <b id="tickets">0</b></span><span class="chip gold"><b id="gold">0</b> G</span></span>
+          <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        </div>
+        <div class="win-body">
+          <ul class="win-side" aria-hidden="true">
+            <li class="on" data-ko="대시보드">Dashboard</li>
+            <li data-ko="오늘의 퀘스트">Today's Quests</li>
+            <li data-ko="몬스터 전투">Monster Battle</li>
+            <li data-ko="주간 보스">Weekly Boss</li>
+            <li data-ko="장비">Gear</li>
+            <li data-ko="상점">Shop</li>
+            <li data-ko="모험 기록">Adventure Log</li>
+          </ul>
+          <div class="win-main" aria-live="polite">
+            <p class="demo-hint" data-ko="여기서 바로 눌러 보세요. 이번만은 진짜로 하지 않아도 돼요.">Go ahead and click. Just this once, you don't have to actually do it.</p>
+            <div class="quest" id="quest">
+              <div><b id="quest-title">Drink a glass of water</b><small id="quest-meta">Body · 2 min</small></div>
+              <button class="app-btn primary" id="done" type="button">Done</button>
+            </div>
+            <div class="field">
+              <div class="foe">
+                <span class="foe-name" data-ko="귀찮음 슬라임">Can't-Be-Bothered Slime</span>
+                <span class="hp-num" id="hp-num">HP 80 / 80</span>
+                <span class="hpbar"><i id="hp"></i></span>
+              </div>
+              <div class="stage"><span id="hero-art"></span><span id="foe-art"></span></div>
+            </div>
+            <div class="turn">
+              <p class="demo-log" id="log">Finish the quest to get an attack ticket.</p>
+              <button class="app-btn" id="attack" type="button" disabled data-ko="공격하기">Attack</button>
+            </div>
           </div>
-          <div class="stage">
-            <span id="hero-art"></span>
-            <span id="foe-art"></span>
-          </div>
         </div>
-        <div class="quest" id="quest">
-          <div>
-            <b id="quest-title" data-ko="물 한 잔 마시기">Drink a glass of water</b>
-            <small id="quest-meta" data-ko="체력 · 2분">Body · 2 min</small>
-          </div>
-          <button class="button primary" id="done" type="button" data-ko="완료">Done</button>
+      </div>
+    </section>
+
+    <div id="features">
+    <section class="feature">
+      <div class="copy">
+        <h2 data-ko="현실에서 하나 끝내면 공격권 하나">Finish something real. Get a ticket.</h2>
+        <p data-ko="프로그램을 붙잡고 있을 필요가 없어요. 하고 와서 완료만 누르면 돼요.">You don't keep the app open. Go do the thing, come back, press Done.</p>
+        <dl class="rows"><div><dt data-ko="추천 퀘스트">Suggested quests</dt><dd data-ko="매일 몇 개씩, 2분짜리부터 1시간짜리까지">A few each day, from 2 minutes to an hour</dd></div><div><dt data-ko="내 할 일">Your own to-dos</dt><dd data-ko="오늘 할 일을 적으면 그것도 퀘스트가 돼요">Whatever you write for today becomes a quest</dd></div><div><dt data-ko="고정 퀘스트">Fixed quests</dt><dd data-ko="매일 하는 일. 원하면 알림 시각도 붙여요">Things you do every day, with an optional reminder</dd></div></dl>
+      </div>
+      <div class="panel"><div class="card list">
+        <div class="li done"><i>✓</i><span><b data-ko="물 한 잔 마시기">Drink a glass of water</b><small data-ko="체력 · 2분">Body · 2 min</small></span><em>+5 XP</em></div>
+        <div class="li done"><i>✓</i><span><b data-ko="책상 위 물건 3개 치우기">Put away 3 things on your desk</b><small data-ko="생활 · 2분">Life · 2 min</small></span><em>+5 XP</em></div>
+        <div class="li"><i></i><span><b data-ko="이력서 한 줄 고치기">Fix one line of my résumé</b><small data-ko="내 할 일 · 10분">My to-do · 10 min</small></span><em>+20 XP</em></div>
+        <div class="li"><i></i><span><b data-ko="10분 걷기">Walk for 10 minutes</b><small data-ko="체력 · 10분">Body · 10 min</small></span><em>+20 XP</em></div>
+      </div></div>
+    </section>
+
+    <section class="feature flip">
+      <div class="copy">
+        <h2 data-ko="공격권으로 몬스터와 싸워요">Spend it on the monster.</h2>
+        <p data-ko="공격권 하나에 한 턴. 급할 건 없어요.">One ticket, one turn. There is no rush.</p>
+        <dl class="rows"><div><dt data-ko="시간 제한 없음">No timer</dt><dd data-ko="몬스터 체력이 저장돼서 내일 이어서 싸워요">The monster's health is saved, so the fight continues tomorrow</dd></div><div><dt data-ko="장비">Gear</dt><dd data-ko="잡은 몬스터가 가끔 무기·갑옷·장신구를 떨어뜨려요">Beaten monsters sometimes drop weapons, armor and charms</dd></div><div><dt data-ko="다섯 구역">Five zones</dt><dd data-ko="몬스터 넷 다음에 구역 보스. 들판에서 성까지">Four monsters, then a zone boss, from the fields to the castle</dd></div></dl>
+      </div>
+      <div class="panel"><div class="card dark parade" id="parade"></div></div>
+    </section>
+
+    <section class="feature">
+      <div class="copy">
+        <h2 data-ko="하루 빠져도 잃는 건 없어요">Miss a day. Lose nothing.</h2>
+        <p data-ko="할 일 프로그램이 오히려 부담이 되는 사람을 생각하고 만들었어요.">Made with people in mind for whom a to-do app becomes one more weight.</p>
+        <dl class="rows"><div><dt data-ko="벌점 없음">No penalties</dt><dd data-ko="레벨·능력치·골드는 깎이지 않아요">Levels, stats and gold never go down</dd></div><div><dt data-ko="휴식">Rest</dt><dd data-ko="쉰 날은 기록에 휴식으로 남을 뿐이에요">A day off is recorded as rest, nothing more</dd></div><div><dt data-ko="쉬는 기간">Breaks</dt><dd data-ko="아프거나 여행 갈 때 켜 두면 연속 기록이 이어져요">Sick or away? Turn on a break and your streak stays</dd></div><div><dt data-ko="가벼운 주">Lighter weeks</dt><dd data-ko="힘든 주에는 추천 퀘스트가 알아서 가벼워져요">Suggested quests get easier by themselves in a hard week</dd></div></dl>
+      </div>
+      <div class="panel"><div class="card week">
+        <h3 data-ko="이번 주">This week</h3>
+        <div class="days">
+          <span class="d on"><b data-ko="월">Mon</b><i>3</i></span><span class="d on"><b data-ko="화">Tue</b><i>1</i></span><span class="d rest"><b data-ko="수">Wed</b><i data-ko="휴식">rest</i></span><span class="d rest"><b data-ko="목">Thu</b><i data-ko="휴식">rest</i></span><span class="d on"><b data-ko="금">Fri</b><i>2</i></span><span class="d"><b data-ko="토">Sat</b><i></i></span><span class="d"><b data-ko="일">Sun</b><i></i></span>
         </div>
-        <div class="turn">
-          <span class="tickets"><span data-ko="공격권">Attack tickets</span> <b id="tickets">0</b></span>
-          <button class="button" id="attack" type="button" disabled data-ko="공격하기">Attack</button>
-        </div>
-        <p class="demo-log" id="log" data-ko="퀘스트를 끝내면 공격권이 생겨요.">Finish the quest to get an attack ticket.</p>
-      </div>
+        <p data-ko="돌아온 걸 환영해요. 첫 퀘스트에 +30 XP.">Welcome back. +30 XP on your first quest.</p>
+      </div></div>
     </section>
 
-    <section id="day" class="band">
-      <h2 data-ko="하루는 이렇게 흘러가요">How a day goes</h2>
-      <ol class="steps">
-        <li>
-          <h3 data-ko="퀘스트를 받거나 적어요">Pick up quests, or write your own</h3>
-          <p data-ko="매일 추천 퀘스트가 나와요. 2분짜리부터 1시간짜리까지 있고, 힘든 주에는 알아서 가벼워져요. 오늘 할 일을 직접 적으면 그것도 퀘스트가 돼요.">Suggested quests show up every day, from 2 minutes to an hour, and they get lighter by themselves in a hard week. Anything you write down for today becomes a quest too.</p>
-        </li>
-        <li>
-          <h3 data-ko="현실에서 하고 와요">Go do it in real life</h3>
-          <p data-ko="프로그램을 붙잡고 있을 필요가 없어요. 하고 와서 완료를 누르면 경험치와 골드, 공격권 하나를 받아요.">You don't need to keep the app open. Come back, press Done, and you get experience, gold, and one attack ticket.</p>
-        </li>
-        <li>
-          <h3 data-ko="공격권으로 몬스터와 싸워요">Spend tickets on the monster</h3>
-          <p data-ko="공격권 하나에 한 턴. 몬스터의 체력은 저장되고 시간 제한이 없어서, 내일 이어서 싸워도 돼요. 잡으면 가끔 장비를 떨어뜨려요.">One ticket, one turn. The monster's health is saved and there is no timer, so you can pick the fight back up tomorrow. Beaten monsters sometimes drop gear.</p>
-        </li>
-      </ol>
+    <section class="feature flip">
+      <div class="copy">
+        <h2 data-ko="큰 일은 주간 보스로">One big thing a week.</h2>
+        <p data-ko="미뤄 둔 큰 일 하나를 골라 잘게 쪼개요.">Pick the one big thing you keep putting off and break it up.</p>
+        <dl class="rows"><div><dt data-ko="다섯 단계까지">Up to five steps</dt><dd data-ko="단계를 끝낼 때마다 보스를 한 대 때려요">Each finished step lands a hit on the boss</dd></div><div><dt data-ko="주간 돌아보기">Weekly review</dt><dd data-ko="한 주에 한 일, 가장 키운 능력치, 일기">What you did, the stat you trained most, your journal lines</dd></div><div><dt data-ko="내가 정한 보상">Your own rewards</dt><dd data-ko="퀘스트로 번 골드로 게임 1시간 같은 보상을 사요">Spend quest gold on things like an hour of gaming</dd></div></dl>
+      </div>
+      <div class="panel"><div class="card boss">
+        <div class="boss-head"><span id="boss-art"></span><span><h3 data-ko="포트폴리오 첫 페이지 만들기">Make the first page of my portfolio</h3><small data-ko="주간 보스 · 2 / 4 단계">Weekly boss · step 2 of 4</small></span></div>
+        <span class="hpbar"><i style="width:50%"></i></span>
+        <div class="li done"><i>✓</i><span><b data-ko="넣을 작업 세 개 고르기">Pick three pieces to show</b></span></div>
+        <div class="li done"><i>✓</i><span><b data-ko="화면 캡처 모으기">Collect screenshots</b></span></div>
+        <div class="li"><i></i><span><b data-ko="소개 글 다섯 줄 쓰기">Write five lines about me</b></span></div>
+        <div class="li"><i></i><span><b data-ko="한 페이지로 배치하기">Lay it out on one page</b></span></div>
+      </div></div>
     </section>
 
-    <section id="wont" class="band split">
-      <div>
-        <h2 data-ko="이 프로그램이 하지 않는 것">What it won't do</h2>
-        <p data-ko="할 일 프로그램이 오히려 부담이 되는 사람을 생각하고 만들었어요.">It was made with people in mind for whom a to-do app becomes one more weight.</p>
+    <section class="feature">
+      <div class="copy">
+        <h2 data-ko="기록은 내 컴퓨터에만">Your record stays on your PC.</h2>
+        <p data-ko="코드가 공개되어 있어서 GitHub에서 직접 확인할 수 있어요.">The code is public, so you can check this on GitHub.</p>
+        <dl class="rows"><div><dt data-ko="가입 없음">No account</dt><dd data-ko="이름만 적으면 시작해요">Type a name and start</dd></div><div><dt data-ko="보내는 것 없음">Nothing sent</dt><dd data-ko="인터넷을 쓰는 건 새 버전 확인뿐이고, 끌 수 있어요">The only network request asks whether a new version exists. You can turn it off</dd></div><div><dt data-ko="백업">Backups</dt><dd data-ko="고른 폴더에 날마다 사본. 내보내기·가져오기도 돼요">A daily copy in a folder you choose, plus export and import</dd></div><div><dt data-ko="광고·결제 없음">No ads, nothing to buy</dt><dd data-ko="무료예요">Free</dd></div></dl>
       </div>
-      <ul class="wont">
-        <li><b data-ko="못 한 날에 벌을 주지 않아요.">It doesn't punish a missed day.</b> <span data-ko="쉰 날은 기록에 '휴식'으로 남을 뿐이에요. 아프거나 여행 갈 때는 쉬는 기간을 켜면 연속 기록도 끊기지 않아요.">A day off is recorded as rest, nothing more. Turn on a break when you are sick or away and your streak stays.</span></li>
-        <li><b data-ko="가입을 시키지 않아요.">It doesn't ask you to sign up.</b> <span data-ko="이름만 적으면 시작해요. 그 이름도 컴퓨터 밖으로 나가지 않아요.">Type a name and start. That name never leaves your computer.</span></li>
-        <li><b data-ko="기록을 어디로도 보내지 않아요.">It doesn't send your data anywhere.</b> <span data-ko="모든 기록은 내 컴퓨터에만 있어요. 인터넷을 쓰는 건 새 버전이 나왔는지 확인할 때뿐이고, 그것도 끌 수 있어요.">Everything stays on your PC. The only thing it uses the internet for is checking whether a new version is out, and you can turn that off.</span></li>
-        <li><b data-ko="광고도, 결제도 없어요.">It has no ads and nothing to buy.</b> <span data-ko="상점에서 쓰는 골드는 퀘스트로 번 것이고, 사는 건 내가 정한 보상이에요. 게임 1시간 같은 것.">The gold in the shop is what you earned from quests, and what you buy are rewards you set yourself, like an hour of gaming.</span></li>
-      </ul>
+      <div class="panel"><div class="card files">
+        <h3 data-ko="내가 고른 폴더">A folder you chose</h3>
+        <div class="file"><span>life-rpg-backup-2026-12-13.json</span><small>41 KB</small></div>
+        <div class="file"><span>life-rpg-backup-2026-12-14.json</span><small>42 KB</small></div>
+        <div class="file new"><span>life-rpg-backup-2026-12-15.json</span><small data-ko="오늘">today</small></div>
+        <p data-ko="최근 14일 치를 남겨요.">Keeps the last 14 days.</p>
+      </div></div>
+    </section>
+    </div>
+
+    <section class="faq" id="faq">
+      <h2 data-ko="자주 묻는 질문">Questions</h2>
+      <details><summary data-ko="무료인가요?">Is it free?</summary><p data-ko="네. 광고도, 유료 기능도 없어요.">Yes. There are no ads and no paid features.</p></details>
+      <details><summary data-ko="설치할 때 왜 경고가 뜨나요?">Why does Windows warn me when I install it?</summary><p data-ko="혼자 만든 프로그램이라 아직 유료 코드 서명을 받지 못했어요. 'Windows의 PC 보호' 창에서 '추가 정보'를 누른 다음 '실행'을 누르면 설치돼요.">This is a one-person project and the installer isn't code-signed yet. On the "Windows protected your PC" screen, click "More info", then "Run anyway".</p></details>
+      <details><summary data-ko="내 기록은 어디에 저장되나요?">Where is my data kept?</summary><p data-ko="내 컴퓨터에만 있어요. 설정에서 파일로 내보내거나, 폴더를 골라 날마다 자동으로 백업할 수 있어요.">Only on your computer. In Settings you can export it to a file or pick a folder for a daily automatic backup.</p></details>
+      <details><summary data-ko="며칠 안 하면 어떻게 되나요?">What happens if I skip a few days?</summary><p data-ko="아무것도 깎이지 않아요. 이틀 넘게 쉬고 돌아오면 첫 퀘스트에 복귀 보너스가 붙어요.">Nothing is taken away. Come back after two or more days off and your first quest gets a welcome-back bonus.</p></details>
+      <details><summary data-ko="맥이나 폰에서도 되나요?">Does it run on Mac or a phone?</summary><p data-ko="설치 파일은 지금 윈도우용만 있어요. 다른 기기에서는 브라우저 버전을 쓸 수 있어요. 기록은 그 브라우저 안에 저장돼요.">The installer is Windows-only for now. On other devices you can use the browser version; your record is kept inside that browser.</p></details>
+      <details><summary data-ko="업데이트는 어떻게 하나요?">How do updates work?</summary><p data-ko="새 버전이 나오면 프로그램 안에 업데이트 버튼이 떠요. 눌렀을 때만 받아서 설치해요.">When a new version is out, an Update button appears in the app. It only downloads and installs when you press it.</p></details>
     </section>
 
-    <section class="band">
-      <h2 data-ko="그 밖에 들어 있는 것">Also inside</h2>
-      <dl class="inside">
-        <div><dt data-ko="주간 보스">Weekly boss</dt><dd data-ko="이번 주의 큰 일 하나를 다섯 단계까지 쪼개요. 단계를 끝낼 때마다 보스를 한 대 때려요.">Break one big thing for the week into up to five steps. Each finished step lands a hit on the boss.</dd></div>
-        <div><dt data-ko="다섯 구역">Five zones</dt><dd data-ko="들판에서 별빛 성까지. 몬스터 넷을 잡으면 구역 보스가 나와요.">From the Starting Fields to Starlight Castle. Beat four monsters and the zone boss appears.</dd></div>
-        <div><dt data-ko="주간 돌아보기">Weekly review</dt><dd data-ko="한 주에 한 일, 가장 많이 키운 능력치, 그 주의 일기를 한 장으로 보여 줘요.">One page with what you did that week, the stat you trained most, and your journal lines.</dd></div>
-        <div><dt data-ko="내 페이스 설정">Your own pace</dt><dd data-ko="하루가 바뀌는 시각, 추천 퀘스트 개수(1~5개), 추천에서 뺄 능력치를 정할 수 있어요.">Set when your day changes, how many quests are suggested (1 to 5), and which stats to leave out.</dd></div>
-        <div><dt data-ko="알림과 자동 백업">Reminders and backups</dt><dd data-ko="정한 시각에 한 번 알려 주고, 고른 폴더에 날마다 기록을 남겨요. 둘 다 꺼진 채로 시작해요.">One reminder at a time you choose, and a daily copy of your data in a folder you pick. Both start turned off.</dd></div>
-        <div><dt data-ko="테마와 언어">Themes and languages</dt><dd data-ko="테마 다섯 가지, 영어와 한국어.">Five themes. English and Korean.</dd></div>
-      </dl>
-    </section>
-
-    <section id="download" class="band get">
-      <h2 data-ko="내려받기">Download</h2>
-      <p data-ko="윈도우 10과 11에서 돌아가요. 설치 파일은 약 5MB예요.">Runs on Windows 10 and 11. The installer is about 5 MB.</p>
-      <div class="actions">
-        <a class="button primary" href="https://github.com/euchxn/life-rpg/releases/latest" data-ko="윈도우용 내려받기">Download for Windows</a>
-        <a class="button" href="app/" data-ko="브라우저에서 해 보기">Try it in your browser</a>
-      </div>
-      <div class="warn">
-        <h3 data-ko="설치할 때 파란 경고창이 떠요">You will see a blue warning when you install</h3>
-        <p data-ko="혼자 만든 프로그램이라 아직 유료 서명을 받지 못했어요. 그래서 윈도우가 'Windows의 PC 보호' 창을 띄워요. '추가 정보'를 누른 다음 '실행'을 누르면 설치돼요.">This is a one-person project and isn't code-signed yet, so Windows shows a "Windows protected your PC" screen. Click "More info", then "Run anyway", and the install continues.</p>
-      </div>
+    <section class="closing">
+      <span id="closing-art"></span>
+      <h2 data-ko="오늘 하나만 해 봐요">Start with one thing today</h2>
+      <a class="cta" href="download/#start"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M1 1h6.4v6.4H1zM8.6 1H15v6.4H8.6zM1 8.6h6.4V15H1zM8.6 8.6H15V15H8.6z"/></svg><span data-ko="윈도우용 내려받기">Download for Windows</span></a>
+      <p class="fine"><a href="app/" data-ko="설치 없이 브라우저에서 해 보기">Or try it in your browser, no install</a></p>
     </section>
   </main>
-
-  <footer>
-    <p><span data-ko="테마 색은 Catppuccin, Everforest, Gruvbox, Nord. 글꼴은 Pretendard와 Galmuri. 틀은 Tauri.">Theme colors from Catppuccin, Everforest, Gruvbox and Nord. Fonts are Pretendard and Galmuri. Built with Tauri.</span></p>
-    <p><a href="https://github.com/euchxn/life-rpg/issues" data-ko="의견 보내기">Send feedback</a></p>
+  <footer class="foot">
+    <div class="foot-cols">
+      <div>
+        <a class="brand" href=""><img src="icon.png" alt="" width="26" height="26">Life RPG</a>
+        <p data-ko="현실의 작은 일 하나로 레벨 업.">Level up by doing one small real thing.</p>
+      </div>
+      <div>
+        <h3 data-ko="프로그램">Product</h3>
+        <a href="#features" data-ko="기능">Features</a>
+        <a href="download/" data-ko="내려받기">Download</a>
+        <a href="app/" data-ko="브라우저에서 해 보기">Try in browser</a>
+        <a href="#faq" data-ko="자주 묻는 질문">FAQ</a>
+      </div>
+      <div>
+        <h3 data-ko="프로젝트">Project</h3>
+        <a href="https://github.com/euchxn/life-rpg">GitHub</a>
+        <a href="https://github.com/euchxn/life-rpg/releases" data-ko="바뀐 내용">Changelog</a>
+        <a href="https://github.com/euchxn/life-rpg/issues" data-ko="의견 보내기">Send feedback</a>
+      </div>
+    </div>
+    <p class="credits" data-ko="테마 색은 Catppuccin, Everforest, Gruvbox, Nord. 글꼴은 Pretendard와 Galmuri. 틀은 Tauri.">Theme colors from Catppuccin, Everforest, Gruvbox and Nord. Fonts are Pretendard and Galmuri. Built with Tauri.</p>
   </footer>
 
   <script src="sprites.js"></script>
