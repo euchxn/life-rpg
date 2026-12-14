@@ -986,6 +986,26 @@
   }
 
   // ---------- 상점 ----------
+  let editingReward = null; // 고치는 중인 보상의 id
+  function rewardEditRow(r) {
+    const title = h('input', { type: 'text', maxlength: '40', value: L(r.title), 'aria-label': L('보상 이름'), autocomplete: 'off', 'data-k': 'reward-title' });
+    const price = h('input', { type: 'number', min: '1', max: '99999', step: '1', value: String(r.price), 'aria-label': L('가격 (골드)'), inputmode: 'numeric', 'data-k': 'reward-price' });
+    const stop = () => { editingReward = null; render(); };
+    const save = (e) => {
+      e.preventDefault();
+      // 기본 보상은 화면 언어로 보여 준다. 이름을 건드리지 않았으면 원래 이름을 그대로 둔다 (언어를 바꿔도 따라오게).
+      const name = title.value.trim() === L(r.title) ? r.title : title.value;
+      if (!Rules.editReward(state, r.id, name, Number(price.value))) { toast(L('이름과 1~99999 사이의 가격을 적어 주세요')); return; }
+      editingReward = null;
+      Sfx.play('tap');
+      commit();
+    };
+    return h('form', { class: 'list-item reward-edit', onsubmit: save, onkeydown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); stop(); } } },
+      title, price,
+      h('button', { class: 'mini', type: 'submit', 'data-k': 'reward-save' }, L('저장')),
+      h('button', { class: 'mini', type: 'button', onclick: stop }, L('취소')));
+  }
+
   function shopTab() {
     const title = h('input', { type: 'text', maxlength: '40', placeholder: L('보상 이름'), 'aria-label': L('보상 이름'), autocomplete: 'off' });
     const price = h('input', { type: 'number', min: '1', max: '99999', step: '1', placeholder: L('가격'), 'aria-label': L('가격 (골드)'), inputmode: 'numeric' });
@@ -999,7 +1019,7 @@
         h('span', { class: 'chip gold' }, coin(1), `${state.gold} G`)),
       h('div', { class: 'panel' },
         state.shop.length === 0 && h('p', { class: 'muted' }, L('아래에서 받고 싶은 보상을 추가해 보세요.')),
-        state.shop.map((r) =>
+        state.shop.map((r) => editingReward === r.id ? rewardEditRow(r) :
           h('div', { class: 'list-item' },
             h('span', { class: 'grow' }, r.title),
             h('span', { class: 'price' }, coin(2), r.price),
@@ -1011,6 +1031,7 @@
                 else toast(L('골드가 모자라요'));
               }),
             }, L('구매')),
+            h('button', { class: 'mini', 'aria-label': T('{0} 고치기', r.title), 'data-k': 'reward-edit', onclick: () => { editingReward = r.id; render(); const f = document.querySelector('[data-k="reward-title"]'); if (f) { f.focus(); f.select(); } } }, L('고치기')),
             h('button', { class: 'mini danger', 'aria-label': T('{0} 삭제', r.title), onclick: () => { Rules.removeReward(state, r.id); commit(); } }, L('삭제'))))),
       h('h2', null, L('보상 추가')),
       h('form', { class: 'panel stack', onsubmit: add },
@@ -1568,6 +1589,7 @@
   function goTab(id) {
     if (tab !== id) Sfx.play('tap');
     tab = id;
+    editingReward = null;
     render();
     window.scrollTo(0, 0);
   }

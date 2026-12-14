@@ -741,3 +741,7 @@ a.btn { display: inline-block; text-align: center; text-decoration: none; }
 .intro-steps li { flex: 1; counter-increment: step; padding: 10px; font-size: 12px; line-height: 1.4; color: var(--dim); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-s); }
 .intro-steps li::before { content: counter(step); display: block; margin-bottom: 4px; font-weight: 800; font-size: 14px; color: var(--accent); }
 .notice.rest .btn { width: auto; }
+
+/* ---------- 0.16: 상점 보상 고치기 ---------- */
+.reward-edit input[type=text] { flex: 1; min-width: 0; }
+.reward-edit input[type=number] { flex: none; width: 96px; }
