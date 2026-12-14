@@ -301,6 +301,21 @@ test('addReward: 가격 0, -5, 1.5, abc, NaN은 거부', () => {
   Rules.removeReward(s, s.shop[3].id);
   assert.equal(s.shop.length, 3);
 });
+test('editReward: 이름과 가격을 고치고, 잘못된 값은 받지 않고, 지난 구매 기록은 그대로다', () => {
+  const s = fresh(at(2026, 12, 14));
+  s.gold = 60;
+  const r = s.shop[0];
+  const before = { title: r.title, price: r.price };
+  assert.equal(Rules.buyReward(s, r.id, at(2026, 12, 14)), true);
+  assert.equal(Rules.editReward(s, r.id, '  게임 2시간  ', 90), true);
+  assert.deepEqual({ id: s.shop[0].id, title: s.shop[0].title, price: s.shop[0].price }, { id: r.id, title: '게임 2시간', price: 90 });
+  assert.equal(s.shop.length, 3);
+  assert.deepEqual(s.purchases[0], { dayKey: '2026-12-14', title: before.title, price: before.price });
+  for (const p of [0, -5, 1.5, 'abc', NaN, 100000]) assert.equal(Rules.editReward(s, r.id, '영화', p), false, String(p));
+  assert.equal(Rules.editReward(s, r.id, '   ', 10), false);
+  assert.equal(Rules.editReward(s, 'no-such-id', '영화', 10), false);
+  assert.deepEqual({ title: s.shop[0].title, price: s.shop[0].price }, { title: '게임 2시간', price: 90 });
+});
 test('보스 보상은 한 주에 한 번: 잡은 보스는 그 주에 교체·삭제할 수 없다', () => {
   const s = fresh(at(2026, 12, 14));
   Rules.setBoss(s, 'x', ['1'], at(2026, 12, 14));

@@ -43,6 +43,13 @@ window.addEventListener('DOMContentLoaded', () => {
     k('tgear').click();
     check(document.querySelectorAll('.item').length >= 1 && !!$('.item.on'), '장비 화면에 나무 검이 장착되어 있다');
 
+    k('tshop').click();
+    k('reward-edit').click();
+    const shownName = k('reward-title').value;
+    k('reward-price').value = '70';
+    k('reward-save').click();
+    const edited = JSON.parse(localStorage.getItem('life-rpg-v1')).shop[0];
+    check(shownName === '1 hour of gaming' && edited.price === 70 && edited.title === '게임 1시간' && !k('reward-title'), '상점 보상의 가격을 고칠 수 있다');
     k('tsettings').click();
     const c = k('remind-at'); c.value = '20:30'; c.dispatchEvent(new Event('change'));
     await sleep(300);

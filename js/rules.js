@@ -679,6 +679,15 @@
     state.shop.push({ id: 'r' + state.nextId++, title: t, price });
     return true;
   }
+  // 이름과 가격을 고친다. 이미 산 기록(purchases)은 산 때의 이름과 가격 그대로 둔다.
+  function editReward(state, id, title, price) {
+    const r = state.shop.find((x) => x.id === id);
+    const t = cleanTitle(title);
+    if (!r || !t || !Number.isInteger(price) || price < 1 || price > 99999) return false;
+    r.title = t;
+    r.price = price;
+    return true;
+  }
   function removeReward(state, id) {
     state.shop = state.shop.filter((r) => r.id !== id);
   }
@@ -705,7 +714,7 @@
     MAX_TODOS, MAX_ROUTINES, JOURNAL_XP, JOURNAL_MAX,
     finishPlanning, addTodo, removeTodo, takeLeftover, dropLeftover, addRoutine, removeRoutine, setJournal,
     setBoss, toggleBossStep, clearBoss,
-    addReward, removeReward, buyReward,
+    addReward, editReward, removeReward, buyReward,
   };
   if (typeof module !== 'undefined') module.exports = api;
   else globalThis.Rules = api;

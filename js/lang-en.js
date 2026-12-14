@@ -471,6 +471,8 @@
 
     // ---------- 상점 ----------
     '보상 이름': 'Reward name',
+    '고치기': 'Edit',
+    '{0} 고치기': 'Edit {0}',
     '가격': 'Price',
     '가격 (골드)': 'Price (gold)',
     '이름과 1~99999 사이의 가격을 적어 주세요': 'Enter a name and a price between 1 and 99999',
