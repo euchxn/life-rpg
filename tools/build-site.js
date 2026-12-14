@@ -14,5 +14,11 @@ copy('js/sprites.js', 'sprites.js');
 copy('build/icon.png', 'icon.png');
 copy('index.html', 'app/index.html');
 for (const dir of ['css', 'js', 'fonts']) copy(dir, `app/${dir}`);
+// 내려받기 주소에 지금 버전을 넣는다
+const { version } = require(path.join(root, 'package.json'));
+for (const page of ['index.html', 'download/index.html']) {
+  const file = path.join(out, page);
+  fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replaceAll('__VERSION__', version));
+}
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
 console.log('dist-site ready');
