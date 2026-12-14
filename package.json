@@ -1,0 +1,17 @@
+{
+  "name": "life-rpg",
+  "version": "0.15.1",
+  "description": "현실의 작은 행동에 경험치·레벨·골드를 붙여 주는 프로그램",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/ && cargo test --manifest-path src-tauri/Cargo.toml",
+    "build:app": "tauri build --no-bundle",
+    "smoke": "node tools/smoke.js",
+    "dist": "node tools/dist.js",
+    "site": "node tools/build-site.js",
+    "publish:copy": "node tools/publish.js"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}

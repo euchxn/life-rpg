@@ -1,0 +1,12 @@
+.claude/
+.superpowers/
+liferpg/.obsidian/workspace.json
+liferpg/.obsidian/workspace-mobile.json
+liferpg/.trash/
+node_modules/
+dist/
+dist-web/
+src-tauri/target/
+src-tauri/gen/
+dist-site/
+public-repo/
