@@ -1,6 +1,6 @@
 [package]
 name = "life-rpg"
-version = "0.16.0"
+version = "0.16.1"
 description = "Life RPG"
 edition = "2021"
 

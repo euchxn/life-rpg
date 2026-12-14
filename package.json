@@ -1,6 +1,6 @@
 {
   "name": "life-rpg",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "description": "현실의 작은 행동에 경험치·레벨·골드를 붙여 주는 프로그램",
   "private": true,
   "scripts": {
