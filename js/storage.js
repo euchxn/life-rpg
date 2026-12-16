@@ -16,13 +16,16 @@
   const okMinutes = (q) => !('minutes' in q) || (Number.isInteger(q.minutes) && q.minutes >= 1 && q.minutes <= 600);
   const isQuest = (q) =>
     isObj(q) && isStr(q.id) && isStr(q.title) && STAT_IDS.includes(q.stat) && [0, 1, 2, 3].includes(q.diff) && okMinutes(q);
-  const isDoneEntry = (q) => isObj(q) && isStr(q.title) && STAT_IDS.includes(q.stat) && ['pick', 'todo', 'routine'].includes(q.kind);
+  const isDoneEntry = (q) => isObj(q) && isStr(q.title) && STAT_IDS.includes(q.stat) && ['pick', 'todo', 'routine'].includes(q.kind) && (!('from' in q) || isStr(q.from));
   const isDay = (d) =>
     isObj(d) && Array.isArray(d.done) && d.done.every(isDoneEntry) && Number.isInteger(d.total) && d.total >= 0 &&
     (!('kills' in d) || (Number.isInteger(d.kills) && d.kills >= 0));
   const isTodayQuest = (q) =>
     isQuest(q) && ['pick', 'todo', 'routine'].includes(q.kind) && isBool(q.done) && isBool(q.rerolled) && isNum(q.bonus) && q.bonus >= 0 &&
-    isNum(q.gotXp) && q.gotXp >= 0 && isNum(q.gotGold) && q.gotGold >= 0 && isBool(q.dropRolled);
+    isNum(q.gotXp) && q.gotXp >= 0 && isNum(q.gotGold) && q.gotGold >= 0 && isBool(q.dropRolled) &&
+    (!('from' in q) || (isObj(q.from) && isStr(q.from.title) && [0, 1, 2, 3].includes(q.from.diff) && okMinutes(q.from)));
+  const isFocus = (f) =>
+    isObj(f) && isStr(f.questId) && isNum(f.total) && f.total > 0 && isNum(f.left) && f.left >= 0 && (f.endsAt === null || isNum(f.endsAt));
   const isLeftover = (q) => isObj(q) && isStr(q.title) && STAT_IDS.includes(q.stat) && [0, 1, 2, 3].includes(q.diff) && okMinutes(q);
   const isCount = (n) => Number.isInteger(n) && n >= 0;
   const isSlot = (v) => v === null || isStr(v);
@@ -67,6 +70,7 @@
       (o.reviewSeen === null || isStr(o.reviewSeen)) &&
       (o.remindAt === null || isClock(o.remindAt)) &&
       isPace(o.pace) &&
+      (o.focus === null || isFocus(o.focus)) &&
       Array.isArray(o.rests) && o.rests.every((r) => isObj(r) && isDayKey(r.from) && isDayKey(r.to))
     );
   }
@@ -95,7 +99,7 @@
   // 저장 구조가 바뀌면 CURRENT_VERSION을 올리고, 여기에 "옛 버전 → 다음 버전" 함수를 추가한다.
   // 예: MIGRATIONS[1] = (s) => ({ ...s, version: 2, newField: 0 });
   // validate()와 Rules.newState()의 version도 함께 맞춘다.
-  const CURRENT_VERSION = 8;
+  const CURRENT_VERSION = 9;
   const MIGRATIONS = {
     // 1 → 2 (0.3): 장비와 직업. 오늘 이미 깬 퀘스트는 받은 보상을 기본값으로 적어 둔다.
     1: (s) => {
@@ -134,6 +138,8 @@
     6: (s) => ({ ...s, version: 7, remindAt: null }),
     // 7 → 8 (0.11): 내 페이스(하루 시작 시각, 추천 개수, 뺀 스탯)와 쉬는 기간. 예전과 같은 값으로 시작한다.
     7: (s) => ({ ...s, version: 8, pace: { dayStart: 4, picks: 3, skip: [] }, rests: [] }),
+    // 8 → 9 (0.17): 집중 타이머. 작게 쪼갠 표시(from)는 있을 때만 붙는다.
+    8: (s) => ({ ...s, version: 9, focus: null }),
   };
 
   function migrate(obj, migrations = MIGRATIONS, current = CURRENT_VERSION) {

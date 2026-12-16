@@ -71,7 +71,7 @@ test('t: 언어에 따라 바꾸고, 빈칸의 글자도 사전에서 찾는다'
 test('자료의 이름이 모두 번역된다', () => {
   I18n.setLang('en');
   const names = [
-    ...QuestData.POOL.map((q) => q.title), ...QuestData.STATS.map((s) => s.label), ...Object.values(QuestData.JOBS),
+    ...QuestData.POOL.map((q) => q.title), ...QuestData.POOL.map((q) => q.small).filter(Boolean), ...QuestData.FIRST_STEPS, ...QuestData.STATS.map((s) => s.label), ...Object.values(QuestData.JOBS),
     ...QuestData.ZONES.flatMap((z) => [z.name, z.boss.name, ...z.monsters.map((m) => m.name)]),
     ...ItemData.ITEMS.map((i) => i.name),
   ];

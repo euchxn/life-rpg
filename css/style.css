@@ -745,3 +745,24 @@ a.btn { display: inline-block; text-align: center; text-decoration: none; }
 /* ---------- 0.16: 상점 보상 고치기 ---------- */
 .reward-edit input[type=text] { flex: 1; min-width: 0; }
 .reward-edit input[type=number] { flex: none; width: 96px; }
+
+/* ---------- 0.17: 작게 쪼개기, 집중 타이머 ---------- */
+.quest { flex-wrap: wrap; }
+.quest-main { flex: 1 1 340px; }
+.quest-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+.mini.go { color: var(--accent); border-color: var(--accent-line); }
+.mini.go:hover { color: var(--accent); border-color: var(--accent); }
+.split { flex: 1 0 100%; display: grid; gap: 10px; padding: 12px; margin-top: 4px; text-align: left; background: var(--panel); border: 1px solid var(--accent-line); border-radius: var(--r-s); }
+.banner .split { margin-top: 16px; }
+.split p { margin: 0; }
+.split-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.split-actions .btn { width: auto; }
+.banner.focus { display: block; }
+.banner.focus canvas.battle { margin-bottom: 16px; }
+.focus-body { display: flex; align-items: flex-end; gap: 20px; }
+.focus-body .grow { flex: 1; min-width: 0; }
+.focus-time { flex: none; font-size: 52px; font-weight: 800; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.banner.focus.over { border-color: var(--ok-line); }
+.focus-chip { cursor: pointer; color: var(--accent); border-color: var(--accent-line); font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .focus-time { font-size: 36px; } }
+.focus-from { font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--dim); }

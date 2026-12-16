@@ -33,7 +33,20 @@ window.addEventListener('DOMContentLoaded', () => {
     k('side-toggle').click();
     k('home-today').click();
     check(document.querySelectorAll('.quest').length === 3, '오늘의 퀘스트 3개가 보인다');
-    $('.quest-main').click();
+    // 작게 쪼개고 바로 타이머 시작 → 그만하기 → 원래대로
+    const big = saved().today.quests.find((q) => q.diff > 0);
+    k('split-row-' + big.id).click();
+    k('split-go').click();
+    await sleep(400);
+    let timer = await invoke('smoke_peek');
+    const small = saved().today.quests.find((q) => q.id === big.id);
+    check(small.from.title === big.title && small.diff === 0 && saved().focus.total === 120 && !!$('.banner.focus canvas') && timer.focusEnd === saved().focus.endsAt, '퀘스트를 2분으로 쪼개고 바로 타이머를 시작한다');
+    k('focus-stop').click();
+    k('restore-' + big.id).click();
+    await sleep(200);
+    timer = await invoke('smoke_peek');
+    check(saved().focus === null && timer.focusEnd === null && JSON.stringify(saved().today.quests.find((q) => q.id === big.id)) === JSON.stringify(big), '그만두고 되돌리면 처음과 똑같다');
+    document.querySelector('.quest-main').click();
     check(saved().totalXp === 5, '퀘스트 완료가 저장된다');
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await sleep(100);

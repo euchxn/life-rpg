@@ -967,3 +967,101 @@ test('쉬는 기간: 일찍 끝낼 수 있고, 1~30일만 받는다', () => {
   assert.equal(Rules.isRestDay(s, '2026-12-15'), true);
   assert.equal(Rules.isRestDay(s, '2026-12-16'), false);
 });
+
+// ---------- 0.17: 작게 쪼개기, 집중 타이머 ----------
+const withTodo = (minutes = 30) => {
+  const s = fresh(at(2026, 12, 14));
+  Rules.addTodo(s, '방 청소', 'life', Rules.diffForMinutes(minutes), minutes);
+  return { s, q: s.today.quests.find((x) => x.kind === 'todo') };
+};
+test('추천 퀘스트마다 2분짜리 첫 조각이 있다 (이미 2분인 것은 빼고)', () => {
+  for (const q of QuestData.POOL) assert.equal(typeof q.small === 'string' && q.small.length <= 40, q.diff > 0, q.title);
+});
+test('shrinkQuest: 추천은 준비된 조각으로, 되돌리면 처음과 똑같다', () => {
+  const s = fresh(at(2026, 12, 14));
+  const q = s.today.quests.find((x) => x.diff > 0);
+  const before = { ...q };
+  assert.equal(Rules.shrinkQuest(s, q.id), true);
+  assert.equal(q.title, QuestData.POOL.find((x) => x.id === q.id).small);
+  assert.equal(q.diff, 0);
+  assert.equal(Rules.shrinkQuest(s, q.id), false); // 두 번은 안 된다
+  assert.equal(Rules.rerollQuest(s, q.id, lcg(3)), false);
+  assert.equal(Rules.restoreQuest(s, q.id), true);
+  assert.deepEqual(q, before);
+});
+test('shrinkQuest: 내 할 일은 첫 조각을 정해야 하고, 공격권은 똑같이 1개', () => {
+  const { s, q } = withTodo();
+  assert.equal(Rules.shrinkQuest(s, q.id), false);
+  assert.equal(Rules.shrinkQuest(s, q.id, '  '), false);
+  assert.equal(Rules.shrinkQuest(s, q.id, '바닥에 있는 것만'), true);
+  assert.deepEqual(q.from, { title: '방 청소', diff: 2, minutes: 30 });
+  const tickets = s.tickets;
+  const r = Rules.toggleQuest(s, q.id);
+  assert.equal(r.xp, 5);
+  assert.equal(s.tickets, tickets + 1);
+  assert.equal(Rules.restoreQuest(s, q.id), false); // 끝낸 뒤에는 되돌리기부터
+});
+test('2분짜리와 끝낸 퀘스트는 쪼개지 않는다', () => {
+  const { s, q } = withTodo(2);
+  assert.equal(Rules.shrinkQuest(s, q.id, '더 작게'), false);
+  const b = withTodo();
+  Rules.toggleQuest(b.s, b.q.id);
+  assert.equal(Rules.shrinkQuest(b.s, b.q.id, '더 작게'), false);
+});
+test('쪼갠 할 일을 못 하면 다음 날 원래 크기로 남고, 끝내면 원래 이름도 기록된다', () => {
+  const a = withTodo();
+  Rules.shrinkQuest(a.s, a.q.id, '바닥만 보기');
+  Rules.startDay(a.s, at(2026, 12, 15), lcg(2));
+  assert.deepEqual(a.s.today.leftover, [{ title: '방 청소', stat: 'life', diff: 2, minutes: 30 }]);
+  const b = withTodo();
+  Rules.shrinkQuest(b.s, b.q.id, '바닥만 보기');
+  Rules.toggleQuest(b.s, b.q.id);
+  Rules.startDay(b.s, at(2026, 12, 15), lcg(2));
+  assert.deepEqual(b.s.days['2026-12-14'].done, [{ title: '바닥만 보기', stat: 'life', kind: 'todo', from: '방 청소' }]);
+});
+test('쪼개서 끝낸 날이 있으면 추천이 어려워지지 않는다', () => {
+  const run = (shrinkDay) => {
+    const s = fresh(at(2026, 12, 14));
+    for (let d = 14; d <= 16; d++) {
+      if (d > 14) Rules.startDay(s, at(2026, 12, d), lcg(d));
+      if (d === shrinkDay) Rules.shrinkQuest(s, s.today.quests.find((q) => q.diff > 0).id);
+      s.today.quests.forEach((q) => Rules.toggleQuest(s, q.id));
+    }
+    return Rules.startDay(s, at(2026, 12, 17), lcg(9)).tierChange;
+  };
+  assert.equal(run(null), 1);
+  assert.equal(run(14), 0);
+  assert.equal(run(16), 0);
+});
+test('집중 타이머: 시작, 멈춤, 이어서, 끝, 5분 더', () => {
+  const { s, q } = withTodo(30);
+  const t = (sec) => new Date(at(2026, 12, 14).getTime() + sec * 1000);
+  assert.equal(Rules.focusInfo(s, t(0)), null);
+  assert.equal(Rules.startFocus(s, q.id, t(0)), true);
+  assert.deepEqual([Rules.focusInfo(s, t(60)).left, Rules.focusInfo(s, t(60)).running], [1740, true]);
+  assert.equal(Rules.pauseFocus(s, t(60)), true);
+  assert.equal(Rules.focusInfo(s, t(9000)).left, 1740); // 멈춘 동안은 줄지 않는다
+  assert.equal(Rules.resumeFocus(s, t(9000)), true);
+  assert.equal(Rules.focusInfo(s, t(9000 + 1739)).over, false);
+  const end = t(9000 + 1740);
+  assert.deepEqual([Rules.focusInfo(s, end).over, Rules.focusInfo(s, end).running], [true, false]);
+  assert.equal(q.done, false); // 끝나도 저절로 완료되지는 않는다
+  assert.equal(Rules.extendFocus(s, 5, end), true);
+  assert.equal(Rules.focusInfo(s, end).left, 300);
+});
+test('집중 타이머: 그만둬도 잃는 것이 없고, 긴 일은 60분까지', () => {
+  const { s, q } = withTodo(120);
+  const before = JSON.stringify(s);
+  Rules.startFocus(s, q.id, at(2026, 12, 14));
+  assert.equal(s.focus.total, 3600);
+  Rules.stopFocus(s);
+  assert.equal(JSON.stringify(s), before);
+  assert.equal(Rules.startFocus(s, 'nope', at(2026, 12, 14)), false);
+});
+test('집중 타이머는 완료, 쪼개기, 새 날에 사라진다', () => {
+  const start = () => { const x = withTodo(); Rules.startFocus(x.s, x.q.id, at(2026, 12, 14)); return x; };
+  const a = start(); Rules.toggleQuest(a.s, a.q.id); assert.equal(a.s.focus, null);
+  const b = start(); Rules.shrinkQuest(b.s, b.q.id, '조금만'); assert.equal(b.s.focus, null);
+  const c = start(); Rules.startDay(c.s, at(2026, 12, 15), lcg(2)); assert.equal(c.s.focus, null);
+  const d = start(); Rules.removeTodo(d.s, d.q.id); assert.equal(Rules.focusInfo(d.s, at(2026, 12, 14)), null);
+});

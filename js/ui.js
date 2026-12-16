@@ -156,11 +156,22 @@
         h('span', { class: 'grow' }, h('b', null, x.label), h('small', null, x.note)))));
   }
 
+  // 창이 안 보일 때도 제시간에 알리도록 끝나는 시각을 데스크톱 쪽에 맡긴다
+  let sentFocusEnd = null;
+  function syncFocus() {
+    const f = Rules.focusInfo(state, new Date());
+    const end = f && f.running ? state.focus.endsAt : null;
+    if (end === sentFocusEnd) return;
+    sentFocusEnd = end;
+    desktop.setFocusEnd(end);
+  }
+
   let lastBackupAt = 0;
   let lastBackupDay = null;
   function syncDesktop() {
     if (!desktop || !state || !state.today) return;
     desktop.setSchedule(Rules.reminders(state));
+    syncFocus();
     // 자동 백업: 폴더를 정해 두었으면 10분에 한 번, 그리고 날이 바뀔 때 파일로 남긴다
     const due = Date.now() - lastBackupAt > 10 * 60 * 1000 || lastBackupDay !== state.today.dayKey;
     if (desktopPrefs && desktopPrefs.backupDir && due) backupNow(false);
@@ -491,6 +502,126 @@
     afterBattle(r, levelBefore);
   }
 
+  // ---------- 작게 쪼개기 ----------
+  // 지금 쪼개는 중인 퀘스트: { id, at: 'row' | 'banner' }
+  let splitting = null;
+  function openSplit(q, where) {
+    splitting = { id: q.id, at: where };
+    Sfx.play('tap');
+    render();
+    const input = app.querySelector('[data-k="split-title"]');
+    if (input) { input.focus(); input.select(); }
+  }
+  const isSplitting = (q, where) => splitting !== null && splitting.id === q.id && splitting.at === where && Rules.canShrink(q);
+  const splitButton = (q, where, cls) => Rules.canShrink(q) && !isSplitting(q, where) && h('button', {
+    class: cls, 'data-k': `split-${where}-${q.id}`, 'aria-label': T('{0} 작게 쪼개기', q.title), onclick: () => openSplit(q, where),
+  }, L('작게 쪼개기'));
+  function splitForm(q) {
+    const ready = Rules.smallTitle(q);
+    const ideas = ready ? [ready] : QuestData.FIRST_STEPS;
+    const input = h('input', {
+      type: 'text', maxlength: '40', autocomplete: 'off', value: ready ? L(ready) : '',
+      placeholder: L('예: 책상 위 컵만 치우기'), 'aria-label': L('2분짜리 첫 조각'), 'data-k': 'split-title',
+    });
+    const apply = (start) => {
+      // 준비된 문구를 그대로 쓰면 원래 글자로 저장한다 (언어를 바꿔도 번역되도록)
+      const title = ideas.find((x) => L(x) === input.value.trim()) || input.value;
+      if (!Rules.shrinkQuest(state, q.id, title)) { toast(L('2분 안에 할 수 있는 것을 1~40자로 적어 주세요')); input.focus(); return; }
+      splitting = null;
+      Sfx.play('tap');
+      if (start) startFocus(q);
+      else commit();
+    };
+    return h('form', { class: 'split', novalidate: true, onsubmit: (e) => { e.preventDefault(); apply(true); } },
+      h('p', null, h('b', null, L('2분만 한다면?')), ' ', h('span', { class: 'muted' }, L('작게 끝내도 공격권은 똑같이 1개예요.'))),
+      input,
+      !ready && h('div', { class: 'seg' }, ideas.map((x) =>
+        h('button', { class: 'seg-btn', type: 'button', onclick: () => { input.value = L(x); input.focus(); } }, x))),
+      h('div', { class: 'split-actions' },
+        h('button', { class: 'btn', type: 'submit', 'data-k': 'split-go' }, L('쪼개고 바로 시작')),
+        h('button', { class: 'btn ghost', type: 'button', 'data-k': 'split-only', onclick: () => apply(false) }, L('쪼개기만')),
+        h('button', { class: 'mini', type: 'button', onclick: () => { splitting = null; render(); } }, L('취소'))));
+  }
+  const restoreButton = (q) => q.from && !q.done && h('button', {
+    class: 'mini', 'data-k': 'restore-' + q.id, 'aria-label': T('{0} 원래 크기로 되돌리기', q.title),
+    onclick: () => { Rules.restoreQuest(state, q.id); Sfx.play('undo'); commit(); },
+  }, L('원래대로'));
+
+  // ---------- 집중 타이머 ----------
+  const focusNow = () => Rules.focusInfo(state, new Date());
+  const clock = (sec) => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+  function startFocus(q) {
+    const begin = () => {
+      Rules.startFocus(state, q.id, new Date());
+      Sfx.play('tap');
+      commit();
+      window.scrollTo(0, 0);
+    };
+    const now = focusNow();
+    if (now && !now.over && now.quest.id !== q.id) confirmBox(T('"{0}" 타이머를 끝내고 이걸 시작할까요?', now.quest.title), L('시작'), begin);
+    else begin();
+  }
+  const focusButton = (q, cls, key) => {
+    const now = focusNow();
+    return !q.done && !(now && now.quest.id === q.id) && h('button', {
+      class: cls, 'data-k': key + q.id, 'aria-label': T('{0} 타이머 시작', q.title), onclick: () => startFocus(q),
+    }, L('시작'));
+  };
+  // 타이머가 있으면 맨 위 추천 자리를 대신한다
+  function focusPanel() {
+    const now = focusNow();
+    const f = Rules.fieldInfo(state);
+    const canvas = h('canvas', { class: 'battle', width: '640', height: '190', 'aria-hidden': 'true' });
+    const look = heroLook();
+    Scene.mountWalk(canvas, () => {
+      const t = focusNow();
+      return t && { look, sprite: f.sprite, colors: f.colors, theme: f.theme, progress: 1 - t.left / t.total, walking: t.running };
+    });
+    const act = (fn) => () => { fn(); Sfx.play('tap'); commit(); };
+    return h('section', { class: 'banner focus' + (now.over ? ' over' : '') },
+      canvas,
+      h('div', { class: 'focus-body' },
+        h('div', { class: 'grow' },
+          h('span', { class: 'tag-pill' }, now.over ? L('시간 끝') : now.running ? L('집중하는 중') : L('잠깐 멈춤')),
+          h('h2', null, now.quest.title, now.quest.from && h('small', { class: 'focus-from' }, T(' · 원래: {0}', now.quest.from.title))),
+          h('p', null, now.over ? L('했다면 완료를 누르세요. 다 못 했어도 괜찮아요.')  : now.running ? L('몬스터에게 가는 중이에요. 중간에 그만둬도 잃는 건 없어요.') : L('멈춰 있어요. 준비되면 이어서 하면 돼요.'))),
+        h('div', { class: 'focus-time', role: 'timer', 'data-focus-left': '' }, clock(now.left))),
+      h('div', { class: 'banner-actions' },
+        h('button', { class: 'btn', 'data-k': 'focus-done', onclick: () => onToggleQuest(now.quest) }, L('완료 →')),
+        now.over
+          ? h('button', { class: 'btn ghost', 'data-k': 'focus-more', onclick: act(() => Rules.extendFocus(state, 5, new Date())) }, L('5분 더'))
+          : now.running
+            ? h('button', { class: 'btn ghost', 'data-k': 'focus-hold', onclick: act(() => Rules.pauseFocus(state, new Date())) }, L('잠깐 멈추기'))
+            : h('button', { class: 'btn ghost', 'data-k': 'focus-hold', onclick: act(() => Rules.resumeFocus(state, new Date())) }, L('이어서 하기')),
+        h('button', { class: 'btn ghost', 'data-k': 'focus-stop', onclick: act(() => Rules.stopFocus(state)) }, L('그만하기')),
+        reward(now.quest)));
+  }
+  // 다른 화면에 있을 때 상단 바에 남은 시간을 보여 준다
+  function focusChip() {
+    const now = focusNow();
+    return now && tab !== 'home' && tab !== 'today' && h('button', {
+      class: 'chip focus-chip', 'data-k': 'focus-chip', 'aria-label': T('집중 타이머 보기: {0}', now.quest.title), onclick: () => goTab('home'),
+    }, h('span', { 'data-focus-left': '' }, clock(now.left)));
+  }
+  const typing = () => {
+    const el = document.activeElement;
+    return !!el && app.contains(el) && ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName);
+  };
+  let focusRunning = false;
+  let focusEnded = false; // 끝났는데 아직 화면에 그리지 못했다
+  setInterval(() => {
+    const now = state && state.focus ? focusNow() : null;
+    if (now) document.querySelectorAll('[data-focus-left]').forEach((n) => { n.textContent = clock(now.left); });
+    if (focusRunning && now && now.over) {
+      Sfx.play('victory');
+      toast(L('시간이 다 됐어요'));
+      focusEnded = true;
+    }
+    // 글자를 적는 중이면 다 적을 때까지 기다렸다 그린다 (적던 것이 사라지지 않게)
+    if (focusEnded && !typing()) { focusEnded = false; render(); }
+    focusRunning = !!(now && now.running);
+  }, 250);
+
   function questRow(q) {
     const s = statOf(q.stat);
     return h('div', { class: 'quest' + (q.done ? ' done' : '') },
@@ -500,22 +631,28 @@
           h('span', { class: 'quest-title' }, q.title),
           h('span', { class: 'quest-meta' },
             h('span', { class: `tag stat-${s.id}` }, s.label),
-            timeLabel(q))),
+            timeLabel(q),
+            q.from && T(' · 원래: {0}', q.from.title))),
         reward(q),
         h('span', { class: 'pill' }, q.done ? L('완료함') : L('완료'))),
-      q.kind === 'pick' && !q.done && !q.rerolled && h('button', {
-        class: 'mini',
-        'aria-label': T('{0} 다른 퀘스트로 바꾸기', q.title),
-        onclick: () => {
-          if (Rules.rerollQuest(state, q.id, Math.random)) { Sfx.play('tap'); commit(); }
-          else toast(L('바꿀 수 있는 퀘스트가 없어요'));
-        },
-      }, L('바꾸기')),
-      q.kind === 'todo' && !q.done && h('button', {
-        class: 'mini',
-        'aria-label': T('{0} 지우기', q.title),
-        onclick: () => { Rules.removeTodo(state, q.id); commit(); },
-      }, L('지우기')));
+      !q.done && h('div', { class: 'quest-acts' },
+        focusButton(q, 'mini go', 'start-'),
+        splitButton(q, 'row', 'mini'),
+        restoreButton(q),
+        q.kind === 'pick' && !q.rerolled && !q.from && h('button', {
+          class: 'mini',
+          'aria-label': T('{0} 다른 퀘스트로 바꾸기', q.title),
+          onclick: () => {
+            if (Rules.rerollQuest(state, q.id, Math.random)) { Sfx.play('tap'); commit(); }
+            else toast(L('바꿀 수 있는 퀘스트가 없어요'));
+          },
+        }, L('바꾸기')),
+        q.kind === 'todo' && h('button', {
+          class: 'mini',
+          'aria-label': T('{0} 지우기', q.title),
+          onclick: () => { Rules.removeTodo(state, q.id); commit(); },
+        }, L('지우기'))),
+      isSplitting(q, 'row') && splitForm(q));
   }
 
   // 이름 + 스탯 + 걸리는 시간(분, 직접 입력)을 적는 줄. key는 다시 그린 뒤 입력 칸으로 돌아가기 위한 표시.
@@ -658,6 +795,7 @@
 
   // 다음에 할 퀘스트 하나를 크게 보여 준다 (가장 가벼운 것부터). 그림은 지금 싸우는 몬스터.
   function banner(ordered) {
+    if (focusNow()) return focusPanel();
     const next = ordered.filter((q) => !q.done).sort((a, b) => a.diff - b.diff)[0];
     const f = Rules.fieldInfo(state);
     const art = h('div', { class: 'banner-art' },
@@ -680,7 +818,11 @@
         h('p', null, T('{0}이면 충분해요. 하고 와서 완료를 누르면 공격권 1개를 받아요.', timeLabel(next))),
         h('div', { class: 'banner-actions' },
           h('button', { class: 'btn', 'data-k': 'banner', onclick: () => onToggleQuest(next) }, L('완료 →')),
-          reward(next))),
+          focusButton(next, 'btn ghost', 'banner-start-'),
+          splitButton(next, 'banner', 'btn ghost'),
+          restoreButton(next),
+          reward(next)),
+        isSplitting(next, 'banner') && splitForm(next)),
       art);
   }
 
@@ -1185,7 +1327,7 @@
       v.done.length > 0
         ? v.done.map((q) => h('div', { class: 'list-item' },
           h('span', { class: `mon stat-${q.stat}`, 'aria-hidden': 'true' }, statOf(q.stat).label[0]),
-          h('span', { class: 'grow' }, q.title),
+          h('span', { class: 'grow' }, q.title, q.from && h('small', { class: 'muted' }, T(' · 원래: {0}', q.from))),
           h('span', { class: 'muted' }, `${statOf(q.stat).label} · ${kindLabel[q.kind]}`)))
         : h('p', { class: 'muted' }, v.count > 0 && !v.known
           ? T('{0}개를 끝냈어요. 어떤 퀘스트였는지는 이 버전부터 남아요.', v.count)
@@ -1553,6 +1695,7 @@
         h('span', { class: 'chip' }, `LV.${String(level).padStart(2, '0')}`),
         h('span', { class: 'chip' }, Sprites.el('sword', 1), T('공격권 {0}', state.tickets)),
         h('span', { class: 'chip gold' }, coin(1), `${state.gold} G`),
+        focusChip(),
         winControls()),
       h('div', { class: 'shell' + (sideOpen ? '' : ' side-closed') },
         h('aside', {
@@ -1590,6 +1733,7 @@
     if (tab !== id) Sfx.play('tap');
     tab = id;
     editingReward = null;
+    splitting = null;
     render();
     window.scrollTo(0, 0);
   }

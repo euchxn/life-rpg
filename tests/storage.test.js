@@ -114,7 +114,7 @@ test('1판 기록을 읽으면 지금 판으로 옮겨지고 진행은 그대로
   const r = Storage_.read(fakeStore(JSON.stringify(v1Sample())));
   assert.equal(r.status, 'ok');
   const s = r.state;
-  assert.equal(s.version, 8);
+  assert.equal(s.version, 9);
   assert.equal(s.totalXp, 20);
   assert.equal(s.name, '테스터');
   assert.deepEqual(s.inventory, ['w1']);
@@ -154,7 +154,7 @@ test('2판 기록을 읽으면 지금 판으로 옮겨진다: 추천은 pick, �
   const r = Storage_.read(fakeStore(JSON.stringify(v2)));
   assert.equal(r.status, 'ok');
   const s = r.state;
-  assert.equal(s.version, 8);
+  assert.equal(s.version, 9);
   assert.deepEqual(s.routines, []);
   assert.deepEqual(s.journal, {});
   assert.deepEqual(s.pickHistory, s.history);
@@ -195,7 +195,7 @@ test('3판 기록을 읽으면 지금 판으로 옮겨진다: 공격권 1개와 
   const r = Storage_.read(fakeStore(JSON.stringify(v3)));
   assert.equal(r.status, 'ok');
   const s = r.state;
-  assert.equal(s.version, 8);
+  assert.equal(s.version, 9);
   assert.equal(s.totalXp, 77);
   assert.equal(s.tickets, 1);
   assert.equal(s.kills, 0);
@@ -227,7 +227,7 @@ test('4판 기록을 읽으면 지금 판으로 옮겨진다: 날짜별 기록�
   v4.version = 4;
   const r = Storage_.read(fakeStore(JSON.stringify(v4)));
   assert.equal(r.status, 'ok');
-  assert.equal(r.state.version, 8);
+  assert.equal(r.state.version, 9);
   assert.deepEqual(r.state.days, {});
 });
 test('validate(5판): 날짜별 기록과 분이 이상하면 거부', () => {
@@ -260,7 +260,7 @@ test('5판 기록을 읽으면 지금 판으로 옮겨진다', () => {
   v5.days['2026-12-13'] = { done: [], total: 3 };
   const r = Storage_.read(fakeStore(JSON.stringify(v5)));
   assert.equal(r.status, 'ok');
-  assert.equal(r.state.version, 8);
+  assert.equal(r.state.version, 9);
   assert.equal(r.state.reviewSeen, null);
   assert.equal(r.state.today.kills, 0);
   assert.equal(Rules.weekReview(r.state, '2026-12-07').kills, 0);
@@ -286,7 +286,7 @@ test('6판 기록을 읽으면 지금 판으로 옮겨진다: 알림은 꺼진 �
   v6.version = 6;
   const r = Storage_.read(fakeStore(JSON.stringify(v6)));
   assert.equal(r.status, 'ok');
-  assert.equal(r.state.version, 8);
+  assert.equal(r.state.version, 9);
   assert.equal(r.state.remindAt, null);
 });
 test('validate(7판): 알림 시각이 이상하면 거부', () => {
@@ -314,7 +314,7 @@ test('7판 기록을 읽으면 8판으로 옮겨진다: 페이스는 예전과 �
   v7.version = 7;
   const r = Storage_.read(fakeStore(JSON.stringify(v7)));
   assert.equal(r.status, 'ok');
-  assert.equal(r.state.version, 8);
+  assert.equal(r.state.version, 9);
   assert.deepEqual(r.state.pace, { dayStart: 4, picks: 3, skip: [] });
   assert.deepEqual(r.state.rests, []);
 });
@@ -338,4 +338,31 @@ test('validate(8판): 페이스와 쉬는 기간이 이상하면 거부', () => 
   Rules.setPace(ok, { dayStart: 6, picks: 5, skip: ['social'] });
   Rules.startRest(ok, 3);
   assert.equal(Storage_.validate(JSON.parse(JSON.stringify(ok))), true);
+});
+
+test('8판 기록(0.16)은 9판으로 옮겨지고 타이머는 꺼진 채로 시작한다', () => {
+  const old = Rules.newState('용사', '', new Date(2026, 11, 14, 12));
+  Rules.startDay(old, new Date(2026, 11, 14, 12), Math.random);
+  old.version = 8;
+  delete old.focus;
+  const next = Storage_.parseImport(JSON.stringify(old));
+  assert.equal(next.version, 9);
+  assert.equal(next.focus, null);
+  assert.deepEqual(next.today, old.today);
+});
+test('쪼갠 퀘스트와 타이머가 저장되고, 모양이 틀리면 받지 않는다', () => {
+  const now = new Date(2026, 11, 14, 12);
+  const s = Rules.newState('용사', '', now);
+  Rules.startDay(s, now, Math.random);
+  Rules.addTodo(s, '방 청소', 'life', 2, 30);
+  const id = s.today.quests[3].id;
+  Rules.shrinkQuest(s, id, '바닥만 보기');
+  Rules.startFocus(s, id, now);
+  assert.deepEqual(Storage_.parseImport(JSON.stringify(s)), s);
+  const bad = (change) => { const c = JSON.parse(JSON.stringify(s)); change(c); assert.equal(Storage_.validate(c), false); };
+  bad((c) => { c.today.quests[3].from = '방 청소'; });
+  bad((c) => { c.today.quests[3].from.diff = 9; });
+  bad((c) => { c.focus.total = 0; });
+  bad((c) => { c.focus.endsAt = 'soon'; });
+  bad((c) => { delete c.focus; });
 });

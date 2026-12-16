@@ -68,7 +68,7 @@
 
   function newState(name, mainQuest, now) {
     return {
-      version: 8,
+      version: 9,
       name,
       mainQuest: mainQuest || '',
       totalXp: 0,
@@ -105,6 +105,7 @@
       remindAt: null,
       pace: { dayStart: DAY_START_HOUR, picks: 3, skip: [] },
       rests: [],
+      focus: null,
     };
   }
 
@@ -150,7 +151,12 @@
     const last = (n) => keys.slice(-n).map((k) => state.pickHistory[k]);
     let change = 0;
     const picks = state.pace.picks;
-    if (keys.length >= 3 && last(3).every((c) => c >= picks) && state.tier < 3) change = 1;
+    // 작게 쪼개서 한 날이 있으면 더 어렵게 하지 않는다 (힘들다는 뜻이니까)
+    const shrunk = (k) => {
+      const list = state.today && state.today.dayKey === k ? state.today.quests.filter((q) => q.done) : (state.days[k] || { done: [] }).done;
+      return list.some((q) => q.kind === 'pick' && q.from);
+    };
+    if (keys.length >= 3 && last(3).every((c) => c >= picks) && !keys.slice(-3).some(shrunk) && state.tier < 3) change = 1;
     else if (keys.length >= 2 && last(2).every((c) => c < Math.min(2, picks)) && state.tier > 1) change = -1;
     if (change !== 0) {
       state.tier += change;
@@ -174,12 +180,12 @@
 
     // 어제 적고 못 한 할 일은 "남은 것"으로만 보여 준다. 다시 넣을지는 본인이 고른다.
     const leftover = state.today
-      ? state.today.quests.filter((q) => q.kind === 'todo' && !q.done).map((q) => ({ title: q.title, stat: q.stat, diff: q.diff, ...withMinutes(q) }))
+      ? state.today.quests.filter((q) => q.kind === 'todo' && !q.done).map((q) => { const o = q.from || q; return { title: o.title, stat: q.stat, diff: o.diff, ...withMinutes(o) }; })
       : [];
     // 지나간 날에 끝낸 퀘스트를 날짜별 기록으로 남긴다
     if (state.today) {
       state.days[state.today.dayKey] = {
-        done: state.today.quests.filter((q) => q.done).map((q) => ({ title: q.title, stat: q.stat, kind: q.kind })),
+        done: state.today.quests.filter((q) => q.done).map((q) => ({ title: q.title, stat: q.stat, kind: q.kind, ...(q.from ? { from: q.from.title } : {}) })),
         total: state.today.quests.length,
         kills: state.today.kills,
       };
@@ -196,6 +202,7 @@
       journalRewarded: false,
       kills: 0,
     };
+    state.focus = null;
     state.history[today] = 0;
     state.pickHistory[today] = 0;
 
@@ -305,6 +312,7 @@
       return back;
     }
 
+    dropFocus(state, q.id);
     const base = XP_BY_DIFF[q.diff];
     const b = bonuses(state, q);
     const xp = Math.round((base * (100 + b.xpPct)) / 100);
@@ -343,7 +351,7 @@
   function rerollQuest(state, questId, rng) {
     const quests = state.today.quests;
     const i = quests.findIndex((x) => x.id === questId);
-    if (i < 0 || quests[i].kind !== 'pick' || quests[i].done || quests[i].rerolled) return false;
+    if (i < 0 || quests[i].kind !== 'pick' || quests[i].done || quests[i].rerolled || quests[i].from) return false;
     const q = quests[i];
     const ids = new Set(quests.map((x) => x.id));
     let candidates = pool(state).filter((x) => x.diff === q.diff && !ids.has(x.id));
@@ -362,6 +370,85 @@
     const s = typeof t === 'string' ? t.trim() : '';
     return s.length >= 1 && s.length <= 40 ? s : null;
   };
+
+  // ---------- 작게 쪼개기 ----------
+  // 하기 싫은 퀘스트를 2분짜리 첫 조각으로 바꾼다. 보상은 2분 크기지만 공격권은 똑같이 1개.
+  // 원래 퀘스트는 from에 적어 두고, 끝내기 전에는 언제든 되돌릴 수 있다.
+  const SMALL_MINUTES = 2;
+  const questMinutes = (q) => (Number.isInteger(q.minutes) ? q.minutes : [2, 10, 30, 60][q.diff]);
+  const canShrink = (q) => !q.done && !q.from && questMinutes(q) > SMALL_MINUTES;
+  const smallTitle = (q) => {
+    const known = QuestData.POOL.find((x) => x.id === q.id);
+    return (known && known.small) || null;
+  };
+  // title을 주지 않으면 준비된 첫 조각을 쓴다 (본인이 적은 퀘스트에는 없으니 title이 필요하다)
+  function shrinkQuest(state, id, title) {
+    const q = state.today.quests.find((x) => x.id === id);
+    if (!q || !canShrink(q)) return false;
+    const t = title === undefined ? smallTitle(q) : cleanTitle(title);
+    if (!t) return false;
+    q.from = { title: q.title, diff: q.diff, ...withMinutes(q) };
+    q.title = t;
+    q.diff = 0;
+    q.minutes = SMALL_MINUTES;
+    dropFocus(state, id);
+    return true;
+  }
+  function restoreQuest(state, id) {
+    const q = state.today.quests.find((x) => x.id === id);
+    if (!q || !q.from || q.done) return false;
+    const { from } = q;
+    delete q.from;
+    delete q.minutes;
+    Object.assign(q, from);
+    dropFocus(state, id);
+    return true;
+  }
+
+  // ---------- 집중 타이머 ----------
+  // focus: { questId, total(초), left(멈췄을 때 남은 초), endsAt(가는 중이면 끝나는 시각 ms, 멈췄으면 null) }
+  // 끝나는 시각으로 세기 때문에 프로그램을 껐다 켜도 이어진다. 그만둬도 잃는 것은 없다.
+  const MAX_FOCUS_MINUTES = 60; // 더 긴 일은 나눠서
+  function focusInfo(state, now) {
+    const f = state.focus;
+    const quest = f && state.today && state.today.quests.find((q) => q.id === f.questId && !q.done);
+    if (!quest) return null;
+    const left = f.endsAt === null ? f.left : Math.min(f.total, Math.max(0, Math.ceil((f.endsAt - now.getTime()) / 1000)));
+    return { quest, total: f.total, left, running: f.endsAt !== null && left > 0, over: left === 0 };
+  }
+  function dropFocus(state, questId) {
+    if (state.focus && state.focus.questId === questId) state.focus = null;
+  }
+  function startFocus(state, questId, now) {
+    const q = state.today.quests.find((x) => x.id === questId);
+    if (!q || q.done) return false;
+    const total = Math.min(questMinutes(q), MAX_FOCUS_MINUTES) * 60;
+    state.focus = { questId, total, left: total, endsAt: now.getTime() + total * 1000 };
+    return true;
+  }
+  function pauseFocus(state, now) {
+    const f = focusInfo(state, now);
+    if (!f || !f.running) return false;
+    state.focus.left = f.left;
+    state.focus.endsAt = null;
+    return true;
+  }
+  function resumeFocus(state, now) {
+    const f = focusInfo(state, now);
+    if (!f || f.running || f.over) return false;
+    state.focus.endsAt = now.getTime() + f.left * 1000;
+    return true;
+  }
+  function extendFocus(state, minutes, now) {
+    const f = focusInfo(state, now);
+    if (!f || !f.over) return false;
+    const left = minutes * 60;
+    state.focus = { questId: f.quest.id, total: f.total + left, left, endsAt: now.getTime() + left * 1000 };
+    return true;
+  }
+  function stopFocus(state) {
+    state.focus = null;
+  }
 
   function addCustomQuest(state, title, stat, diff, minutes) {
     const t = validQuest(title, stat, diff, minutes);
@@ -502,7 +589,7 @@
     const isToday = state.today && state.today.dayKey === key;
     const saved = state.days[key];
     const done = isToday
-      ? state.today.quests.filter((q) => q.done).map((q) => ({ title: q.title, stat: q.stat, kind: q.kind }))
+      ? state.today.quests.filter((q) => q.done).map((q) => ({ title: q.title, stat: q.stat, kind: q.kind, ...(q.from ? { from: q.from.title } : {}) }))
       : saved ? saved.done : [];
     return {
       key,
@@ -708,6 +795,8 @@
     addCustomQuest, removeCustomQuest,
     BASE_DAMAGE, KILL_XP, KILL_GOLD, fieldInfo, attackDamage, attack,
     MAX_MINUTES, diffForMinutes, dayView,
+    questMinutes, canShrink, smallTitle, shrinkQuest, restoreQuest,
+    focusInfo, startFocus, pauseFocus, resumeFocus, extendFocus, stopFocus,
     weekStart, weekReview, reviewPending, markReviewSeen,
     isClock, setRemindAt, setRoutineTime, reminders,
     setPace, rename, MAX_REST_DAYS, isRestDay, restInfo, startRest, endRest,

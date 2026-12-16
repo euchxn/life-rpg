@@ -27,14 +27,15 @@ struct Text {
     open: &'static str,
     quit: &'static str,
     test: &'static str,
+    focus: &'static str,
     pick: &'static str,
     save: &'static str,
 }
 fn text(lang: &str) -> Text {
     if lang == "ko" {
-        Text { open: "Life RPG 열기", quit: "끝내기", test: "알림은 이렇게 떠요. 누르면 창이 열려요.", pick: "백업 폴더 고르기", save: "기록 내보내기" }
+        Text { open: "Life RPG 열기", quit: "끝내기", test: "알림은 이렇게 떠요. 누르면 창이 열려요.", focus: "집중 시간이 끝났어요. 했다면 완료를 누르러 오세요.", pick: "백업 폴더 고르기", save: "기록 내보내기" }
     } else {
-        Text { open: "Open Life RPG", quit: "Quit", test: "This is how reminders look. Click to open the window.", pick: "Choose a backup folder", save: "Export data" }
+        Text { open: "Open Life RPG", quit: "Quit", test: "This is how reminders look. Click to open the window.", focus: "Focus time is up. If you did it, come and press Done.", pick: "Choose a backup folder", save: "Export data" }
     }
 }
 
@@ -59,6 +60,7 @@ struct Inner {
     schedule: Option<reminders::Schedule>, // 화면이 넘겨준 알림 목록
     fired: HashSet<String>,                // 오늘 이미 울린 알림
     quitting: bool,
+    focus_end: Option<i64>, // 집중 타이머가 끝나는 시각 (ms)
     data_dir: PathBuf,
     legacy_dirs: Vec<PathBuf>, // 예전 버전의 기록이 있을 수 있는 곳
     dev: bool,                 // 설치본이 아니라 개발 폴더에서 돌리는 중
@@ -245,6 +247,39 @@ fn desktop_schedule(shared: State<Shared>, schedule: Value) {
     inner.schedule = reminders::clean(&schedule);
     save_prefs(&inner);
 }
+// 집중 타이머: 끝나는 시각에 창을 보고 있지 않으면 알린다. 그 사이에 바뀌거나 멈추면 조용히 넘어간다.
+#[tauri::command]
+fn desktop_focus(app: AppHandle, shared: State<Shared>, at: Option<i64>) {
+    let now = Local::now().timestamp_millis();
+    let at = at.filter(|t| *t > now && *t - now <= 61 * 60 * 1000);
+    let smoke = {
+        let mut inner = shared.lock();
+        if inner.focus_end == at {
+            return;
+        }
+        inner.focus_end = at;
+        inner.smoke
+    };
+    let Some(end) = at.filter(|_| !smoke) else { return };
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis((end - now) as u64));
+        let (current, dev, lang) = {
+            let state = app.state::<Shared>();
+            let mut inner = state.lock();
+            let current = inner.focus_end == Some(end);
+            if current {
+                inner.focus_end = None;
+            }
+            (current, inner.dev, inner.prefs.lang.clone())
+        };
+        // 컴퓨터가 잠들었다 한참 뒤에 깨어난 경우에는 울리지 않는다
+        let late = Local::now().timestamp_millis() - end > 5 * 60 * 1000;
+        let watching = app.get_webview_window("main").is_some_and(|w| w.is_focused().unwrap_or(false));
+        if current && !late && !watching {
+            notify(&app, dev, "Life RPG", text(&lang).focus);
+        }
+    });
+}
 #[tauri::command]
 fn desktop_test(app: AppHandle, shared: State<Shared>) -> bool {
     let (smoke, dev, lang) = {
@@ -406,7 +441,7 @@ fn smoke_peek(shared: State<Shared>) -> Value {
     if !(inner.smoke && inner.dev) {
         return Value::Null;
     }
-    json!({ "schedule": inner.schedule, "keepInTray": inner.prefs.keep_in_tray, "lang": inner.prefs.lang, "theme": inner.prefs.theme })
+    json!({ "schedule": inner.schedule, "keepInTray": inner.prefs.keep_in_tray, "lang": inner.prefs.lang, "theme": inner.prefs.theme, "focusEnd": inner.focus_end })
 }
 
 fn main() {
@@ -427,7 +462,7 @@ fn main() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
-            desktop_get, desktop_set, desktop_schedule, desktop_test, desktop_backup_dir, desktop_backup,
+            desktop_get, desktop_set, desktop_schedule, desktop_focus, desktop_test, desktop_backup_dir, desktop_backup,
             desktop_feedback, desktop_save_file, desktop_legacy, win_drag, win_minimize, win_toggle_maximize,
             win_close, smoke_report, smoke_peek, update_check, update_install
         ])
@@ -443,7 +478,7 @@ fn main() {
                 (None, None) => vec![data_dir.join("legacy"), app.path().config_dir()?.join("life-rpg")],
             };
             let mut inner = Inner {
-                prefs: Prefs::default(), schedule: None, fired: HashSet::new(), quitting: false,
+                prefs: Prefs::default(), schedule: None, fired: HashSet::new(), quitting: false, focus_end: None,
                 data_dir, legacy_dirs, dev, smoke,
             };
             load_prefs(&mut inner);
