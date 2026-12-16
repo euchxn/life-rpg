@@ -11,6 +11,8 @@
     setPref: (key, value) => call('desktop_set', { key, value }),
     // 알림 목록을 넘긴다 (Rules.reminders의 결과)
     setSchedule: (schedule) => { call('desktop_schedule', { schedule }); },
+    // 집중 타이머가 끝나는 시각(ms). 멈추거나 그만두면 null
+    setFocusEnd: (at) => { call('desktop_focus', { at }); },
     // 알림이 어떻게 뜨는지 한 번 보여 준다
     testNotification: () => call('desktop_test'),
     // 자동 백업 폴더: 'choose'(폴더 고르는 창을 연다) | 'clear'(끈다)

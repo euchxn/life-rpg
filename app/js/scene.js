@@ -227,6 +227,37 @@
     Sprites.draw(ctx, opts.sprite, W - 150 - mW / 2, groundY - mW + opts.scale, opts.scale, { flip: true, colors: opts.colors });
   }
 
+  // ---------- 집중 타이머: 시간이 가는 만큼 몬스터에게 걸어간다 ----------
+  // getModel()은 지금 모습을 돌려준다: { look, sprite, colors, theme, progress(0~1), walking }
+  function drawWalk(canvas, model, time) {
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const groundY = canvas.height - 44;
+    const scale = 5;
+    const size = 16 * scale;
+    const start = 36;
+    const monsterX = W - 60 - size;
+    const step = model.walking && !reduced() ? Math.floor(time / 225) % 2 : 0;
+    ctx.imageSmoothingEnabled = false;
+    backdrop(ctx, W, canvas.height, groundY, model.theme);
+    const x = Math.round(start + (monsterX - size - 14 - start) * model.progress);
+    // 지나온 길
+    ctx.fillStyle = C.gold;
+    for (let px = start; px < x; px += 14) ctx.fillRect(px, groundY + 20, 6, 4);
+    const y = groundY - size + scale - step * 4;
+    Sprites.drawHero(ctx, x, y, scale, model.look);
+    if (model.look.weapon) Sprites.draw(ctx, 'sword', x + 12 * scale, y + 4 * scale, 3, { colors: model.look.weapon });
+    Sprites.draw(ctx, model.sprite, monsterX, groundY - size + scale, scale, { flip: true, colors: model.colors });
+  }
+  function mountWalk(canvas, getModel) {
+    const paint = () => { const m = getModel(); if (m) drawWalk(canvas, m, performance.now()); };
+    paint();
+    const timer = setInterval(() => {
+      if (!canvas.isConnected) clearInterval(timer);
+      else if (!document.hidden) paint();
+    }, 225);
+  }
+
   // ---------- 전투 ----------
   // opts: { look, sprite, colors, theme, name, scale, damage, lines: [{ text, color }], dies }
   // 끝나거나 건너뛰면 onDone을 한 번 부른다.
@@ -327,5 +358,5 @@
     return finish;
   }
 
-  globalThis.Scene = { C, mountMap, drawMap, drawIdle, playBattle };
+  globalThis.Scene = { C, mountMap, drawMap, mountWalk, drawIdle, playBattle };
 })();
